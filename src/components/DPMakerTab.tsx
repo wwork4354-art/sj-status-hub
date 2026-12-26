@@ -20,6 +20,7 @@ import {
 import {
   AccessoryCategory,
   DPAnimationState,
+  DPBorderCategory,
   DPBorderId,
   DPFilterState,
   PlacedAccessory,
@@ -27,6 +28,7 @@ import {
 } from '../types/app';
 import { TRANSLATIONS } from '../data/i18n';
 import {
+  DP_BORDER_CATEGORIES,
   DP_BORDER_PRESETS,
   DP_FONT_CHOICES,
   DP_SAMPLE_BACKGROUNDS,
@@ -40,6 +42,7 @@ import {
 } from '../data/dpAccessories';
 import { containsUrdu, drawCrownEmblem, layoutPoetryInCircle } from '../utils/dpTextLayout';
 import { drawAnimatedParticles } from '../utils/dpParticles';
+import { drawDpBorder, drawRingParticleAura } from '../utils/dpBorderRenderer';
 import { exportCanvasGif, exportCanvasPng, exportCanvasWebM } from '../utils/dpExport';
 
 interface DPMakerTabProps {
@@ -96,9 +99,11 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
   const [panelTab, setPanelTab] = useState<StudioPanelTab>('ring');
   const [imageSrc, setImageSrc] = useState<string>(DP_SAMPLE_BACKGROUNDS[0].src);
   const [imageVersion, setImageVersion] = useState(0);
+  const [borderCat, setBorderCat] = useState<'all' | DPBorderCategory>('all');
   const [borderId, setBorderId] = useState<DPBorderId>('dual-cyber');
   const [borderWidth, setBorderWidth] = useState(26);
   const [glowStrength, setGlowStrength] = useState(32);
+  const [ringAura, setRingAura] = useState(false);
   const [zoom, setZoom] = useState(1.05);
   const [panX, setPanX] = useState(0);
   const [panY, setPanY] = useState(0);
@@ -131,8 +136,18 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
     message: string;
   }>({ mode: 'idle', progress: 0, message: '' });
 
+  const activePreset = useMemo(
+    () => DP_BORDER_PRESETS.find((p) => p.id === borderId) ?? DP_BORDER_PRESETS[0],
+    [borderId],
+  );
+
   const hasActiveAnimation =
-    anim.rotatingRing || anim.hearts || anim.sparkles || anim.fire;
+    anim.rotatingRing ||
+    anim.hearts ||
+    anim.sparkles ||
+    anim.fire ||
+    ringAura ||
+    Boolean(activePreset.animated);
 
   // Accept incoming text forwarded from Names or Status tabs
   useEffect(() => {
@@ -207,8 +222,20 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
         ctx.fillRect(0, 0, size, size);
       }
 
-      const outerPadding = Math.max(46, borderWidth + glowStrength * 0.9);
-      const circleRadius = center - outerPadding;
+      const extraFlare =
+        preset.style === 'fire'
+          ? borderWidth * 1.95
+          : preset.style === 'lightning'
+            ? borderWidth * 1.35
+            : ringAura
+              ? borderWidth * 0.95 + 16
+              : 0;
+      const outerPadding = Math.max(
+        48,
+        borderWidth + glowStrength * 0.9,
+        borderWidth * 0.65 + extraFlare + glowStrength * 0.45,
+      );
+      const circleRadius = Math.max(200, center - outerPadding);
       const innerRadius =
         preset.style === 'none' ? circleRadius : Math.max(120, circleRadius - borderWidth * 0.5);
 
@@ -372,77 +399,30 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
 
       ctx.restore();
 
-      // 5. Glowing Neon Ring Border (with optional live rotation!)
-      if (preset.style !== 'none') {
-        ctx.save();
-        const rotAngle = anim.rotatingRing ? timeSec * anim.speed * ((Math.PI * 2) / 3) : 0;
+      // 5. Glowing Neon, Fire, Lightning, Royal & Rainbow Ring Border
+      drawDpBorder(
+        ctx,
+        center,
+        circleRadius,
+        borderWidth,
+        glowStrength,
+        preset,
+        timeSec,
+        anim.rotatingRing,
+        anim.speed,
+      );
 
-        ctx.translate(center, center);
-        ctx.rotate(rotAngle);
-
-        const strokeGrad = ctx.createLinearGradient(
-          -circleRadius,
-          -circleRadius,
+      // 5b. Optional Orbiting Particle Glow Aura around the ring perimeter
+      if (ringAura && preset.style !== 'none') {
+        drawRingParticleAura(
+          ctx,
+          center,
           circleRadius,
-          circleRadius,
+          borderWidth,
+          timeSec,
+          anim.speed,
+          preset.glowColor,
         );
-        if (preset.colors.length === 1) {
-          strokeGrad.addColorStop(0, preset.colors[0]);
-          strokeGrad.addColorStop(1, preset.colors[0]);
-        } else {
-          preset.colors.forEach((c, idx) => {
-            strokeGrad.addColorStop(idx / (preset.colors.length - 1), c);
-          });
-        }
-
-        ctx.shadowColor = preset.glowColor;
-        ctx.shadowBlur = glowStrength;
-        ctx.strokeStyle = strokeGrad;
-        ctx.lineCap = 'round';
-
-        if (preset.style === 'dashed') {
-          ctx.lineWidth = borderWidth;
-          ctx.setLineDash([42, 24]);
-          ctx.beginPath();
-          ctx.arc(0, 0, circleRadius, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (preset.style === 'double') {
-          ctx.lineWidth = Math.max(6, borderWidth * 0.55);
-          ctx.beginPath();
-          ctx.arc(0, 0, circleRadius, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.shadowBlur = glowStrength * 0.45;
-          ctx.lineWidth = Math.max(3, borderWidth * 0.25);
-          ctx.beginPath();
-          ctx.arc(0, 0, circleRadius - borderWidth * 0.9, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.lineWidth = borderWidth;
-          ctx.beginPath();
-          ctx.arc(0, 0, circleRadius, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Orbiting bright highlight sweep when rotating ring is enabled
-          if (anim.rotatingRing) {
-            ctx.shadowColor = '#FFFFFF';
-            ctx.shadowBlur = glowStrength * 0.7;
-            ctx.lineWidth = Math.max(4, borderWidth * 0.4);
-            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-            ctx.beginPath();
-            ctx.arc(0, 0, circleRadius, -0.5, 0.55);
-            ctx.stroke();
-          } else {
-            ctx.shadowBlur = 0;
-            ctx.globalAlpha = 0.42;
-            ctx.lineWidth = Math.max(2, borderWidth * 0.16);
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.beginPath();
-            ctx.arc(0, 0, circleRadius, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-        ctx.restore();
       }
 
       // 6. Optional Crown Emblem on Ring Apex
@@ -453,7 +433,13 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
             : preset.colors[0] && preset.colors[0] !== 'transparent'
               ? preset.colors[0]
               : '#FFD166';
-        drawCrownEmblem(ctx, center, center - circleRadius - 8, 92, crownColor);
+        const crownLift =
+          preset.style === 'fire'
+            ? borderWidth * 0.7
+            : preset.style === 'lightning'
+              ? borderWidth * 0.45
+              : 8;
+        drawCrownEmblem(ctx, center, center - circleRadius - crownLift, 92, crownColor);
       }
     },
     [
@@ -467,6 +453,7 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
       panX,
       panY,
       placedAccessories,
+      ringAura,
       selectedUid,
       showCrown,
       textColor,
@@ -706,9 +693,11 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
   };
 
   const handleResetAll = () => {
+    setBorderCat('all');
     setBorderId('dual-cyber');
     setBorderWidth(26);
     setGlowStrength(32);
+    setRingAura(false);
     setZoom(1.05);
     setPanX(0);
     setPanY(0);
@@ -738,6 +727,27 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
     () => ACCESSORY_TEMPLATES.filter((a) => a.category === accessoryCat),
     [accessoryCat],
   );
+
+  const filteredBorders = useMemo(() => {
+    if (borderCat === 'all') return DP_BORDER_PRESETS;
+    return DP_BORDER_PRESETS.filter((p) => p.category === borderCat && p.style !== 'none');
+  }, [borderCat]);
+
+  const borderCounts = useMemo(() => {
+    const counts: Record<'all' | DPBorderCategory, number> = {
+      all: 0,
+      neon: 0,
+      fire: 0,
+      royal: 0,
+      rainbow: 0,
+    };
+    DP_BORDER_PRESETS.forEach((p) => {
+      if (p.style === 'none') return;
+      counts.all += 1;
+      counts[p.category] += 1;
+    });
+    return counts;
+  }, []);
 
   return (
     <section className="animate-panel-in space-y-6">
@@ -924,38 +934,96 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
           {/* PANEL 1: RING & PHOTO */}
           {panelTab === 'ring' && (
             <div className="space-y-5 animate-panel-in">
-              <div>
-                <h2 className="mb-3 text-sm font-semibold text-white">{t.dp.ringStyle}</h2>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {DP_BORDER_PRESETS.map((preset) => {
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-white">{t.dp.ringStyle}</h2>
+                  <span className="text-xs tabular-nums text-slate-400">
+                    {borderCounts.all} shining rings
+                  </span>
+                </div>
+
+                {/* Border Category Filter Strip */}
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                  {DP_BORDER_CATEGORIES.map((cat) => {
+                    const isActive = borderCat === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setBorderCat(cat.id)}
+                        className={`h-9 shrink-0 rounded-xl px-3 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                          isActive
+                            ? 'border border-[#00E5FF]/60 bg-[#151C28] text-[#00E5FF]'
+                            : 'border border-slate-800 bg-[#07090E] text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {cat.label} ({borderCounts[cat.id]})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto pr-0.5 sm:grid-cols-3">
+                  {filteredBorders.map((preset) => {
                     const isActive = borderId === preset.id;
-                    const swatchStyle =
+                    const swatchStyle: React.CSSProperties =
                       preset.style === 'none'
-                        ? { background: '#1E293B' }
-                        : {
-                            background:
-                              preset.colors.length > 1
-                                ? `linear-gradient(135deg, ${preset.colors.join(', ')})`
-                                : preset.colors[0],
-                            boxShadow: `0 0 12px ${preset.glowColor}66`,
-                          };
+                        ? { background: '#1E293B', borderStyle: 'solid' }
+                        : preset.style === 'rainbow'
+                          ? {
+                              background: `conic-gradient(${preset.colors.join(', ')})`,
+                              boxShadow: `0 0 14px ${preset.glowColor}80`,
+                            }
+                          : preset.style === 'fire' || preset.style === 'lightning'
+                            ? {
+                                background: `radial-gradient(circle, ${preset.colors[0]} 0%, ${preset.colors[1] ?? preset.colors[0]} 55%, ${preset.colors[2] ?? preset.glowColor} 100%)`,
+                                boxShadow: `0 0 14px ${preset.glowColor}AA`,
+                              }
+                            : preset.style === 'dashed'
+                              ? {
+                                  background: 'transparent',
+                                  borderStyle: 'dashed',
+                                  borderWidth: '3px',
+                                  borderColor: preset.colors[0],
+                                  boxShadow: `0 0 10px ${preset.glowColor}70`,
+                                }
+                              : preset.style === 'royal-filigree' || preset.style === 'beaded'
+                                ? {
+                                    background: `linear-gradient(135deg, ${preset.colors.join(', ')})`,
+                                    boxShadow: `0 0 12px ${preset.glowColor}88, inset 0 0 0 2px #07090E`,
+                                  }
+                                : {
+                                    background:
+                                      preset.colors.length > 1
+                                        ? `linear-gradient(135deg, ${preset.colors.join(', ')})`
+                                        : preset.colors[0],
+                                    boxShadow: `0 0 12px ${preset.glowColor}66`,
+                                  };
 
                     return (
                       <button
                         key={preset.id}
                         type="button"
                         onClick={() => setBorderId(preset.id)}
-                        className={`flex h-11 items-center gap-2.5 rounded-xl border px-3 text-left text-xs font-medium transition-colors cursor-pointer ${
+                        className={`flex h-11 items-center justify-between gap-2 rounded-xl border px-3 text-left text-xs font-medium transition-colors cursor-pointer ${
                           isActive
                             ? 'border-[#00E5FF] bg-[#00E5FF]/12 text-white'
                             : 'border-slate-800 bg-[#07090E] text-slate-300 hover:border-slate-700 hover:text-white'
                         }`}
                       >
-                        <span
-                          className="h-4 w-4 shrink-0 rounded-full border border-white/25"
-                          style={swatchStyle}
-                        />
-                        <span className="truncate">{preset.name}</span>
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-4 w-4 shrink-0 rounded-full border border-white/25"
+                            style={swatchStyle}
+                          />
+                          <span className="truncate">{preset.name}</span>
+                        </span>
+                        {preset.animated && (
+                          <Sparkles
+                            className="h-3 w-3 shrink-0 text-[#FFB703]"
+                            aria-label="Animated ring"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -1006,6 +1074,21 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
               </div>
 
               <div className="grid grid-cols-1 gap-2.5 border-t border-slate-800/80 pt-5 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setRingAura((v) => !v)}
+                  className={`flex h-11 items-center justify-between gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors cursor-pointer sm:col-span-2 ${
+                    ringAura
+                      ? 'border-[#00E5FF] bg-[#00E5FF]/12 text-[#00E5FF]'
+                      : 'border-slate-800 bg-[#07090E] text-slate-300 hover:border-slate-700 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" />
+                    <span>Ring Particle Glow Aura</span>
+                  </span>
+                  <span className="tabular-nums">{ringAura ? 'ON' : 'OFF'}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setShowCrown((v) => !v)}
@@ -1460,6 +1543,22 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
                     Fire Particles
                   </span>
                   <span className="text-xs">{anim.fire ? 'ON' : 'OFF'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRingAura((v) => !v)}
+                  className={`flex h-14 items-center justify-between rounded-2xl border px-4 text-sm font-semibold transition-colors cursor-pointer sm:col-span-2 ${
+                    ringAura
+                      ? 'border-[#A855F7] bg-[#A855F7]/12 text-[#D8B4FE]'
+                      : 'border-slate-800 bg-[#07090E] text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Sparkles className="h-4 w-4" />
+                    Ring Particle Glow Aura
+                  </span>
+                  <span className="text-xs">{ringAura ? 'ON' : 'OFF'}</span>
                 </button>
               </div>
 

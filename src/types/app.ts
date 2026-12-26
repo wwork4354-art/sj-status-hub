@@ -43,25 +43,60 @@ export interface NameStyleResult {
   value: string;
 }
 
+export type DPBorderCategory = 'neon' | 'fire' | 'royal' | 'rainbow';
+
 export type DPBorderId =
   | 'cyan'
   | 'emerald'
-  | 'gold'
-  | 'dual-cyber'
-  | 'sunset'
+  | 'magenta'
+  | 'cobalt'
+  | 'acid-lime'
+  | 'rose-quartz'
   | 'crimson'
   | 'violet'
   | 'ice'
+  | 'dual-cyber'
   | 'dashed'
+  | 'fire-blaze'
+  | 'solar-inferno'
+  | 'lightning-blue'
+  | 'lightning-gold'
+  | 'plasma-storm'
+  | 'emerald-spark'
+  | 'gold'
   | 'double-gold'
+  | 'royal-filigree'
+  | 'diamond-luxe'
+  | 'bronze-crest'
+  | 'platinum-halo'
+  | 'rainbow-shimmer'
+  | 'prism-aura'
+  | 'aurora'
+  | 'cosmic-nebula'
+  | 'sunset'
+  | 'none';
+
+export type DPBorderStyle =
+  | 'solid'
+  | 'gradient'
+  | 'dashed'
+  | 'double'
+  | 'triple'
+  | 'fire'
+  | 'lightning'
+  | 'rainbow'
+  | 'royal-filigree'
+  | 'beaded'
   | 'none';
 
 export interface DPBorderPreset {
   id: DPBorderId;
   name: string;
+  category: DPBorderCategory;
   colors: string[];
   glowColor: string;
-  style: 'solid' | 'gradient' | 'dashed' | 'double' | 'none';
+  style: DPBorderStyle;
+  animated?: boolean;
 }
 
 export type AccessoryCategory = 'sunglasses' | 'crowns' | 'turbans' | 'hair' | 'beards' | 'stickers';
