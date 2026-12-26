@@ -12,7 +12,7 @@ function triggerDownload(blob: Blob, filename: string) {
 }
 
 export function makeSlug(text: string): string {
-  return (text.trim().replace(/[^\w]+/g, '-').toLowerCase() || 'jatt-dp').slice(0, 24);
+  return (text.trim().replace(/[^\w]+/g, '-').toLowerCase() || 'sj-dp').slice(0, 24);
 }
 
 export function exportCanvasPng(canvas: HTMLCanvasElement, nameHint: string) {

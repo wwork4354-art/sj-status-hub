@@ -91,7 +91,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ label, compa
                     3
                   </span>
                   <span>
-                    Tap <strong className="text-white">Add</strong> to launch Jatt Hub like a native app.
+                    Tap <strong className="text-white">Add</strong> to launch SJ Status Hub like a native app.
                   </span>
                 </li>
               </ol>

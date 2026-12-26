@@ -102,7 +102,7 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
   const [zoom, setZoom] = useState(1.05);
   const [panX, setPanX] = useState(0);
   const [panY, setPanY] = useState(0);
-  const [overlayText, setOverlayText] = useState('JATT BRAND');
+  const [overlayText, setOverlayText] = useState('SJ BRAND');
   const [fontId, setFontId] = useState('outfit');
   const [textColor, setTextColor] = useState('#FFFFFF');
   const [textSize, setTextSize] = useState(74);
@@ -712,7 +712,7 @@ export const DPMakerTab: React.FC<DPMakerTabProps> = ({
     setZoom(1.05);
     setPanX(0);
     setPanY(0);
-    setOverlayText('JATT BRAND');
+    setOverlayText('SJ BRAND');
     setFontId('outfit');
     setTextColor('#FFFFFF');
     setTextSize(74);

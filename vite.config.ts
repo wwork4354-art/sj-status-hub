@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Jatt Status & Stylish Name Hub',
-          short_name: 'Jatt Hub',
+          name: 'SJ Status Hub',
+          short_name: 'SJ Status',
           description: 'Fancy Unicode name generator, Urdu & Roman English shayari, stylish bios, and neon DP border maker.',
           theme_color: '#07090E',
           background_color: '#07090E',

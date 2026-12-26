@@ -38,7 +38,7 @@ export default function App() {
 
   const t = TRANSLATIONS[uiLang];
   const shareAppUrl = buildWhatsAppUrl(
-    `Jatt Status & Stylish Name Hub — Fancy Unicode names, Urdu & Roman poetry, TikTok/Insta bios & glowing neon DP maker!\n${typeof window !== 'undefined' ? window.location.origin : ''}`,
+    `SJ Status Hub — Fancy Unicode names, Urdu & Roman poetry, TikTok/Insta bios, Shayari poster studio & glowing neon DP maker!\n${typeof window !== 'undefined' ? window.location.origin : ''}`,
   );
 
   const toggleSavedName = useCallback(
@@ -263,7 +263,7 @@ export default function App() {
       {/* Quiet Footer (desktop visible; mobile scrolls cleanly above bottom bar) */}
       <footer className="relative z-10 hidden border-t border-slate-800/70 bg-[#07090E] md:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-5 text-xs text-slate-500 lg:px-8">
-          <span>© 2026 Jatt Status &amp; Stylish Name Hub</span>
+          <span>© 2026 SJ Status Hub</span>
           <span>No login required · Works offline once installed</span>
         </div>
       </footer>

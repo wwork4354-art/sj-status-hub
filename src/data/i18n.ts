@@ -114,8 +114,8 @@ interface Translations {
 
 export const TRANSLATIONS: Record<UiLanguage, Translations> = {
   en: {
-    brandShort: 'Jatt Hub',
-    appTitle: 'Jatt Status & Stylish Name Hub',
+    brandShort: 'SJ Status Hub',
+    appTitle: 'SJ Status Hub',
     appSubtitle: 'Fancy Unicode names, Urdu & Roman poetry, stylish bios, and glowing neon DPs.',
     tabs: {
       names: 'Names',
@@ -225,8 +225,8 @@ export const TRANSLATIONS: Record<UiLanguage, Translations> = {
     offline: 'Offline mode — all names, statuses, and DP tools still work.',
   },
   roman: {
-    brandShort: 'Jatt Hub',
-    appTitle: 'Jatt Status aur Stylish Name Hub',
+    brandShort: 'SJ Status Hub',
+    appTitle: 'SJ Status Hub',
     appSubtitle: 'Fancy Unicode naam, Urdu aur Roman shayari, VIP bios, aur neon DP maker.',
     tabs: {
       names: 'Naam',
@@ -336,8 +336,8 @@ export const TRANSLATIONS: Record<UiLanguage, Translations> = {
     offline: 'Offline mode — naam, shayari aur DP maker bina internet chal rahe hain.',
   },
   ur: {
-    brandShort: 'جٹ ہب',
-    appTitle: 'جٹ اسٹیٹس اینڈ اسٹائلش نیم ہب',
+    brandShort: 'SJ Status Hub',
+    appTitle: 'ایس جے اسٹیٹس ہب',
     appSubtitle: 'فینسی نام، اردو و رومن شاعری، خوبصورت بایو اور نیون ڈی پی میکر۔',
     tabs: {
       names: 'نام',

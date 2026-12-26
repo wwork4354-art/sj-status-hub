@@ -217,7 +217,7 @@ export const ShayariPosterTab: React.FC<ShayariPosterTabProps> = ({
   const [poetryText, setPoetryText] = useState(
     'ہماری خاموشی کو کمزوری مت سمجھنا،\nطوفان سے پہلے سمندر بھی خاموش ہوتا ہے۔',
   );
-  const [authorText, setAuthorText] = useState('Jatt Hub');
+  const [authorText, setAuthorText] = useState('SJ Status Hub');
   const [bgMode, setBgMode] = useState<BgMode>('gradient');
   const [solidId, setSolidId] = useState('obsidian');
   const [gradientId, setGradientId] = useState('royal-gold');
@@ -243,7 +243,7 @@ export const ShayariPosterTab: React.FC<ShayariPosterTabProps> = ({
       setLineSpacing(isUrdu ? 1.85 : 1.38);
       setTextSize(isUrdu ? 62 : 58);
       if (incomingAuthor !== undefined) {
-        setAuthorText(incomingAuthor || 'Jatt Hub');
+        setAuthorText(incomingAuthor || 'SJ Status Hub');
       }
       onConsumeIncoming?.();
     }
@@ -538,7 +538,7 @@ export const ShayariPosterTab: React.FC<ShayariPosterTabProps> = ({
 
   const handleReset = () => {
     setPoetryText('ہماری خاموشی کو کمزوری مت سمجھنا،\nطوفان سے پہلے سمندر بھی خاموش ہوتا ہے۔');
-    setAuthorText('Jatt Hub');
+    setAuthorText('SJ Status Hub');
     setBgMode('gradient');
     setGradientId('royal-gold');
     setFontId('urdu');
