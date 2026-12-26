@@ -1,0 +1,6 @@
+{
+  "name": "Jatt Status & Stylish Name Hub",
+  "description": "Mobile-first dark neon PWA with fancy Unicode name generator, Urdu and Roman English status poetry, TikTok/Instagram bio maker, and glowing neon DP border editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
